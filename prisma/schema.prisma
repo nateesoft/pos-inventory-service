@@ -1,0 +1,148 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["pos_inventory"]
+}
+
+// ============================================
+// CATEGORY - หมวดหมู่วัตถุดิบ
+// ============================================
+model Category {
+  id          Int             @id @default(autoincrement())
+  name        String          @unique
+  description String?
+  color       String?
+  icon        String?
+  sortOrder   Int             @default(0)
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  items       InventoryItem[]
+
+  @@schema("pos_inventory")
+}
+
+// ============================================
+// SUPPLIER - ผู้จัดจำหน่าย
+// ============================================
+model Supplier {
+  id         Int             @id @default(autoincrement())
+  supplierId String          @unique
+  name       String
+  contact    String?
+  email      String?
+  phone      String?
+  address    String?
+  taxId      String?
+  rating     Float?          @default(0)
+  notes      String?
+  isActive   Boolean         @default(true)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  items      InventoryItem[]
+
+  @@schema("pos_inventory")
+}
+
+// ============================================
+// INVENTORY ITEM - รายการวัตถุดิบ
+// ============================================
+model InventoryItem {
+  id            Int             @id @default(autoincrement())
+  sku           String          @unique
+  name          String
+  description   String?
+  categoryId    Int
+  supplierId    Int?
+  quantity      Float           @default(0)
+  unit          String
+  minStock      Float           @default(0)
+  maxStock      Float?
+  reorderPoint  Float?
+  costPrice     Float           @default(0)
+  sellingPrice  Float?
+  averageCost   Float?
+  barcode       String?         @unique
+  location      String?
+  expiryDate    DateTime?
+  lastRestocked DateTime?
+  image         String?
+  status        ItemStatus      @default(ACTIVE)
+  isPerishable  Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  category      Category        @relation(fields: [categoryId], references: [id])
+  supplier      Supplier?       @relation(fields: [supplierId], references: [id])
+  movements     StockMovement[]
+  menuLinks     MenuItemLink[]
+
+  @@schema("pos_inventory")
+}
+
+// ============================================
+// STOCK MOVEMENT - ประวัติการเคลื่อนไหว stock
+// ============================================
+model StockMovement {
+  id          Int           @id @default(autoincrement())
+  movementId  String        @unique
+  itemId      Int
+  type        MovementType
+  quantity    Float
+  previousQty Float
+  newQty      Float
+  unitCost    Float?
+  totalCost   Float?
+  reason      String?
+  reference   String?
+  notes       String?
+  userId      Int
+  userName    String
+  createdAt   DateTime      @default(now())
+  item        InventoryItem @relation(fields: [itemId], references: [id])
+
+  @@schema("pos_inventory")
+}
+
+// ============================================
+// MENU ITEM LINK - เชื่อมกับ menu items จาก food-ordering
+// ============================================
+model MenuItemLink {
+  id              Int           @id @default(autoincrement())
+  inventoryItemId Int
+  menuItemId      Int
+  quantityPerUnit Float         @default(1)
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+
+  @@unique([inventoryItemId, menuItemId])
+  @@schema("pos_inventory")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+enum ItemStatus {
+  ACTIVE
+  INACTIVE
+  DISCONTINUED
+  OUT_OF_STOCK
+
+  @@schema("pos_inventory")
+}
+
+enum MovementType {
+  IN
+  OUT
+  ADJUST
+  TRANSFER
+  WASTE
+  RETURN
+
+  @@schema("pos_inventory")
+}
