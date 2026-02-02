@@ -7,6 +7,7 @@ import { SuppliersModule } from './modules/suppliers/suppliers.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { StockMovementsModule } from './modules/stock-movements/stock-movements.module';
 import { IntegrationModule } from './modules/integration/integration.module';
+import { ReportsModule } from './modules/reports/reports.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { IntegrationModule } from './modules/integration/integration.module';
     InventoryModule,
     StockMovementsModule,
     IntegrationModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}
