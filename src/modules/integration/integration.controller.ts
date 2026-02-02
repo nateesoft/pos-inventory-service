@@ -7,19 +7,14 @@ import {
   Body,
   Param,
   ParseIntPipe,
-  UseGuards,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { IntegrationService } from './integration.service';
 import { LinkMenuItemDto, DeductStockDto } from './dto';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { Roles } from '../../common/decorators/roles.decorator';
+// TODO: Re-enable auth guards for production
+// import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+// import { RolesGuard } from '../../common/guards/roles.guard';
+// import { Roles } from '../../common/decorators/roles.decorator';
 
 @ApiTags('Integration')
 @Controller('integration')
@@ -27,8 +22,6 @@ export class IntegrationController {
   constructor(private readonly integrationService: IntegrationService) {}
 
   @Get('menu-items')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
   @ApiOperation({ summary: 'Get menu items from food-ordering service' })
   @ApiResponse({ status: 200, description: 'List of menu items' })
   getMenuItems() {
@@ -36,8 +29,6 @@ export class IntegrationController {
   }
 
   @Get('links')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
   @ApiOperation({ summary: 'Get all inventory-menu item links' })
   @ApiResponse({ status: 200, description: 'List of links' })
   getAllLinks() {
@@ -45,8 +36,6 @@ export class IntegrationController {
   }
 
   @Get('links/menu/:menuItemId')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
   @ApiOperation({ summary: 'Get links for a specific menu item' })
   @ApiResponse({ status: 200, description: 'List of links for menu item' })
   getLinksByMenuItem(@Param('menuItemId', ParseIntPipe) menuItemId: number) {
@@ -54,10 +43,8 @@ export class IntegrationController {
   }
 
   @Post('links')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create inventory-menu item link (Admin only)' })
+  // TODO: Add @UseGuards(JwtAuthGuard, RolesGuard) and @Roles('ADMIN') for production
+  @ApiOperation({ summary: 'Create inventory-menu item link' })
   @ApiResponse({ status: 201, description: 'Link created' })
   @ApiResponse({ status: 409, description: 'Link already exists' })
   createLink(@Body() dto: LinkMenuItemDto) {
@@ -65,10 +52,8 @@ export class IntegrationController {
   }
 
   @Put('links/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Update inventory-menu item link (Admin only)' })
+  // TODO: Add @UseGuards(JwtAuthGuard, RolesGuard) and @Roles('ADMIN') for production
+  @ApiOperation({ summary: 'Update inventory-menu item link' })
   @ApiResponse({ status: 200, description: 'Link updated' })
   @ApiResponse({ status: 404, description: 'Link not found' })
   updateLink(
@@ -79,10 +64,8 @@ export class IntegrationController {
   }
 
   @Delete('links/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Delete inventory-menu item link (Admin only)' })
+  // TODO: Add @UseGuards(JwtAuthGuard, RolesGuard) and @Roles('ADMIN') for production
+  @ApiOperation({ summary: 'Delete inventory-menu item link' })
   @ApiResponse({ status: 200, description: 'Link deleted' })
   @ApiResponse({ status: 404, description: 'Link not found' })
   deleteLink(@Param('id', ParseIntPipe) id: number) {

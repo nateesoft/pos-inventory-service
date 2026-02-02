@@ -77,8 +77,9 @@ model InventoryItem {
   updatedAt     DateTime        @updatedAt
   category      Category        @relation(fields: [categoryId], references: [id])
   supplier      Supplier?       @relation(fields: [supplierId], references: [id])
-  movements     StockMovement[]
-  menuLinks     MenuItemLink[]
+  movements          StockMovement[]
+  menuLinks          MenuItemLink[]
+  productIngredients ProductIngredient[]
 
   @@schema("pos_inventory")
 }
@@ -143,6 +144,77 @@ enum MovementType {
   TRANSFER
   WASTE
   RETURN
+
+  @@schema("pos_inventory")
+}
+
+// ============================================
+// PRODUCT CATEGORY - หมวดหมู่สินค้า
+// ============================================
+model ProductCategory {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  color       String?
+  icon        String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@schema("pos_inventory")
+}
+
+// ============================================
+// PRODUCT - สินค้าสำเร็จรูป
+// ============================================
+model Product {
+  id          Int                 @id @default(autoincrement())
+  sku         String              @unique
+  name        String
+  description String?
+  categoryId  Int
+  price       Float               @default(0)
+  costPrice   Float               @default(0)
+  barcode     String?             @unique
+  image       String?
+  status      ProductStatus       @default(ACTIVE)
+  isAvailable Boolean             @default(true)
+  sortOrder   Int                 @default(0)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  category    ProductCategory     @relation(fields: [categoryId], references: [id])
+  ingredients ProductIngredient[]
+
+  @@schema("pos_inventory")
+}
+
+// ============================================
+// PRODUCT INGREDIENT - สูตรสินค้า (เชื่อมสินค้ากับวัตถุดิบ)
+// ============================================
+model ProductIngredient {
+  id              Int           @id @default(autoincrement())
+  productId       Int
+  inventoryItemId Int
+  quantity        Float         @default(1)
+  unit            String
+  notes           String?
+  isOptional      Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  product         Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id])
+
+  @@unique([productId, inventoryItemId])
+  @@schema("pos_inventory")
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+  OUT_OF_STOCK
+  SEASONAL
 
   @@schema("pos_inventory")
 }

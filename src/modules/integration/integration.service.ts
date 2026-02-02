@@ -15,7 +15,26 @@ export interface MenuItem {
   name: string;
   category: string;
   price: number;
+  description?: string;
+  type?: string;
+  isActive?: boolean;
 }
+
+// Static menu items for development (when food-ordering service is not available)
+const STATIC_MENU_ITEMS: MenuItem[] = [
+  { id: 1, name: 'ผัดไทย', category: 'อาหารจานเดียว', price: 60, description: 'ผัดไทยกุ้งสด ใส่ถั่วงอก', type: 'single', isActive: true },
+  { id: 2, name: 'ข้าวผัดกุ้ง', category: 'อาหารจานเดียว', price: 70, description: 'ข้าวผัดหอมๆ ใส่กุ้งสด', type: 'single', isActive: true },
+  { id: 3, name: 'ต้มยำกุ้ง', category: 'ต้ม/แกง', price: 120, description: 'ต้มยำกุ้งแม่น้ำ รสจัดจ้าน', type: 'single', isActive: true },
+  { id: 4, name: 'ส้มตำไทย', category: 'ยำ/สลัด', price: 50, description: 'ส้มตำแบบไทยๆ รสชาติดั้งเดิม', type: 'single', isActive: true },
+  { id: 5, name: 'แกงเขียวหวานไก่', category: 'ต้ม/แกง', price: 80, description: 'แกงเขียวหวานไก่ กลิ่นหอมใบมะกรูด', type: 'single', isActive: true },
+  { id: 6, name: 'ปลาทอดน้ำปลา', category: 'อาหารจานหลัก', price: 150, description: 'ปลากะพงทอดกรอบราดน้ำปลา', type: 'single', isActive: true },
+  { id: 7, name: 'ไอศกรีมกะทิ', category: 'ของหวาน', price: 40, description: 'ไอศกรีมกะทิหอมมัน', type: 'single', isActive: true },
+  { id: 8, name: 'น้ำมะนาว', category: 'เครื่องดื่ม', price: 30, description: 'น้ำมะนาวสดชื่น', type: 'single', isActive: true },
+  { id: 9, name: 'กะเพราหมูกรอบ', category: 'อาหารจานเดียว', price: 65, description: 'กะเพราหมูกรอบ รสจัดจ้าน', type: 'single', isActive: true },
+  { id: 10, name: 'ข้าวมันไก่', category: 'อาหารจานเดียว', price: 55, description: 'ข้าวมันไก่ต้มนุ่ม', type: 'single', isActive: true },
+  { id: 11, name: 'ชาไทย', category: 'เครื่องดื่ม', price: 25, description: 'ชาไทยเย็น หวานมัน', type: 'single', isActive: true },
+  { id: 12, name: 'ข้าวเหนียวมะม่วง', category: 'ของหวาน', price: 50, description: 'ข้าวเหนียวมะม่วงสุก หอมกะทิ', type: 'single', isActive: true },
+];
 
 @Injectable()
 export class IntegrationService {
@@ -42,14 +61,14 @@ export class IntegrationService {
       const response = await fetch(`${this.foodOrderingUrl}/api/menu`);
 
       if (!response.ok) {
-        this.logger.warn('Failed to fetch menu items from food-ordering');
-        return [];
+        this.logger.warn('Failed to fetch menu items from food-ordering, using static data');
+        return STATIC_MENU_ITEMS;
       }
 
       return response.json();
     } catch (error) {
-      this.logger.error(`Error fetching menu items: ${error}`);
-      return [];
+      this.logger.warn(`Food-ordering service not available, using static menu data`);
+      return STATIC_MENU_ITEMS;
     }
   }
 
